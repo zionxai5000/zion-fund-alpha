@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { practiceWealthA, practiceWealthSpy } from '../practice';
+import { simulationWealthA, simulationWealthSpy } from '../practice';
 import { color, mono, sans } from '../theme';
 
 const WIDTH = 300;
@@ -44,13 +44,13 @@ function Segment({
 }
 
 export function PracticeChart() {
-  const max = Math.max(...practiceWealthA.map((row) => row.value), ...practiceWealthSpy.map((row) => row.value));
+  const max = Math.max(...simulationWealthA.map((row) => row.value), ...simulationWealthSpy.map((row) => row.value));
   const strategy = points(
-    practiceWealthA.map((row) => row.value),
+    simulationWealthA.map((row) => row.value),
     max,
   );
   const spy = points(
-    practiceWealthSpy.map((row) => row.value),
+    simulationWealthSpy.map((row) => row.value),
     max,
   );
   return (
@@ -77,13 +77,14 @@ export function PracticeChart() {
         ))}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-        <Text style={{ ...mono, color: color.text, fontSize: 13 }}>{practiceWealthA[0]?.year}</Text>
+        <Text style={{ ...mono, color: color.text, fontSize: 13 }}>{simulationWealthA[0]?.year}</Text>
         <Text style={{ ...mono, color: color.text, fontSize: 13 }}>
-          {practiceWealthA[practiceWealthA.length - 1]?.year}
+          {simulationWealthA[simulationWealthA.length - 1]?.year}
         </Text>
       </View>
       <Text style={{ ...sans, color: color.muted, marginTop: 8, fontSize: 15, lineHeight: 21 }}>
-        Cyan is Strategy A. Cream is SPY. Scaled to a $100,000 practice start from the published yearly returns.
+        Cyan is Strategy A. Cream is SPY. Past-price simulation scaled from a $100,000 starting value in the
+        published yearly returns. It is not the record of the Alpaca paper account.
       </Text>
     </View>
   );

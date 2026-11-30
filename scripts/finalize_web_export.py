@@ -7,11 +7,13 @@ bundle contains a broker key, a service-role key, or another credential.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SNAPSHOT = ROOT / "mobile" / "src" / "data" / "alpaca-paper-snapshot.json"
 
 FORBIDDEN = (
     re.compile(r"ALPACA_API_KEY\s*=\s*\S+"),
@@ -27,12 +29,56 @@ FORBIDDEN = (
 )
 
 REQUIRED = (
-    "Practice data",
     "Last updated",
     "Live trading is off",
+    "Alpaca paper",
+    "No real money",
+    "not stored on this phone",
+    "public page",
+    "Past-price simulation",
     "SPY",
     "BIL",
 )
+
+# Old practice book. These must not come back into the public export.
+ABSENT = (
+    "practice-sell-bil",
+    "practice-buy-spy",
+    "practice-bil-sep",
+    "practice-spy-nov",
+    "No Alpaca account is connected",
+    "Paper keys are not configured",
+    "no broker account",
+    "Practice equity",
+    "Practice fill",
+    "752.1",
+    "91.64",
+)
+
+
+def usd(value: float) -> str:
+    return f"${value:,.2f}"
+
+
+def snapshot_phrases() -> list[str]:
+    data = json.loads(SNAPSHOT.read_text())
+    if data.get("not_live") is not True:
+        raise SystemExit("paper snapshot is not marked not_live")
+    checked = re.search(r"checked from ZionX at (.+)$", data.get("source", ""))
+    if not checked:
+        raise SystemExit("paper snapshot is missing the check time")
+    phrases = [
+        data["account_number"],
+        data["status"],
+        usd(data["cash"]),
+        usd(data["equity"]),
+        usd(data["buying_power"]),
+        usd(data["portfolio_value"]),
+        checked.group(1),
+    ]
+    if not data["positions"] and not data["orders"] and data["open_order_count"] == 0:
+        phrases.extend(["No positions", "No orders waiting", "No open orders"])
+    return phrases
 
 
 def stamp_from_source() -> str:
@@ -91,14 +137,27 @@ def main() -> None:
     (dist / ".nojekyll").write_text("")
     (dist / "build.txt").write_text(stamp + "\n")
 
-    blob = "\n".join(path.read_text(errors="ignore") for path in dist.rglob("*") if path.is_file())
+    files = [path for path in dist.rglob("*") if path.is_file()]
+    blob = "\n".join(path.read_text(errors="ignore") for path in files)
+    text_suffixes = {".js", ".html", ".json", ".txt", ".css", ".map"}
+    text_blob = "\n".join(
+        path.read_text(errors="ignore") for path in files if path.suffix.lower() in text_suffixes
+    )
     for pattern in FORBIDDEN:
         found = pattern.search(blob)
         if found:
             raise SystemExit(f"refusing to publish: bundle matched {pattern.pattern}")
-    missing = [token for token in (*REQUIRED, stamp) if token not in blob]
+    snapshot_blob = SNAPSHOT.read_text()
+    for pattern in FORBIDDEN:
+        found = pattern.search(snapshot_blob)
+        if found:
+            raise SystemExit(f"refusing to publish: snapshot matched {pattern.pattern}")
+    missing = [token for token in (*REQUIRED, *snapshot_phrases(), stamp) if token not in text_blob]
     if missing:
-        raise SystemExit("practice bundle is missing: " + ", ".join(missing))
+        raise SystemExit("paper bundle is missing: " + ", ".join(missing))
+    present = [token for token in ABSENT if token in text_blob]
+    if present:
+        raise SystemExit("paper bundle still has practice data: " + ", ".join(present))
     index = (dist / "index.html").read_text()
     if "noindex" not in index or "viewport-fit=cover" not in index:
         raise SystemExit("index.html is missing noindex or viewport-fit=cover")

@@ -2,7 +2,8 @@ import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Body, Card, Eyebrow, Muted, PracticeBanner, Screen, Title } from '../../components/ui';
+import { Body, Card, Eyebrow, Muted, PaperBanner, PaperConfigCard, Screen, Title } from '../../components/ui';
+import { paperFigures, paperSnapshot } from '../../paperAccount';
 import { useBook } from '../../state';
 import { color, sansStrong } from '../../theme';
 
@@ -27,25 +28,18 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <PracticeBanner />
+      <PaperBanner />
       <Eyebrow>Settings</Eyebrow>
       <Title>The book, and the lock</Title>
       <Card>
-        <Body>Practice mode</Body>
+        <Body>Alpaca paper account {paperFigures.accountNumber}</Body>
         <Muted>
-          Positions, fills, ideas, and the curve are practice data from public closes. No Alpaca account is connected,
-          and this phone has no broker key.
+          This is the connected Alpaca paper account. Status {paperFigures.status}. Figures checked{' '}
+          {paperFigures.checkedAt}. Cash {paperFigures.cash}. Equity {paperFigures.equity}. Buying power{' '}
+          {paperFigures.buyingPower}. Currency {paperSnapshot.currency}. Positions {paperSnapshot.positions.length}.
+          Open orders {paperSnapshot.open_order_count}. Closed orders {paperSnapshot.closed_order_count}. This is paper
+          money. No real money is in this account. The API keys are not stored on this phone or in this public page.
         </Muted>
-      </Card>
-      <Card style={book.killSwitch ? styles.killed : undefined}>
-        <Body>{book.killSwitch ? 'Kill switch is on' : 'Kill switch is off'}</Body>
-        <Muted>
-          On means no new signature and no mock fill. The runner treats the same flag as a halt. It does not turn on
-          live trading.
-        </Muted>
-        <Pressable style={styles.danger} onPress={() => book.toggleKill()}>
-          <Text style={styles.dangerText}>{book.killSwitch ? 'Turn the kill switch off' : 'Turn the kill switch on'}</Text>
-        </Pressable>
       </Card>
       <Card>
         <View style={styles.lockRow}>
@@ -53,16 +47,28 @@ export default function SettingsScreen() {
           <Body>Live trading is off</Body>
         </View>
         <Muted>
-          This build has no switch for live trading. The paper endpoint is the only broker path, and it stays closed
-          until Alpaca paper keys are added on the runner. They are not stored on this phone.
+          Live trading is locked. This build has no switch for live trading. The API keys are not stored on this phone
+          or in this public page.
         </Muted>
+      </Card>
+      <PaperConfigCard />
+      <Card style={book.killSwitch ? styles.killed : undefined}>
+        <Body>{book.killSwitch ? 'Kill switch is on' : 'Kill switch is off'}</Body>
+        <Muted>
+          The kill switch is a local control. On means no new signature. It does not turn on live trading, and there
+          is no switch that does.
+        </Muted>
+        <Pressable style={styles.danger} onPress={() => book.toggleKill()}>
+          <Text style={styles.dangerText}>{book.killSwitch ? 'Turn the kill switch off' : 'Turn the kill switch on'}</Text>
+        </Pressable>
       </Card>
       <Card>
         <Muted>Device key</Muted>
         <Body style={{ marginTop: 6 }}>{publicKey ? `${publicKey.slice(0, 18)}…` : 'Creating a key'}</Body>
         <Muted>
-          The private key stays in this browser, or in the secure store on a phone. The runner is given only the
-          public key, and it checks the signature before a ticket can be consumed.
+          The private key stays in this browser, or in the secure store on a phone. It is a signing key for this
+          device, not an Alpaca key. The runner is given only the public key, and it checks the signature before a
+          ticket can be consumed.
         </Muted>
       </Card>
       <Card>
@@ -71,11 +77,11 @@ export default function SettingsScreen() {
         <Pressable style={styles.secondary} onPress={askNotifications}>
           <Text style={styles.secondaryText}>Allow trade alerts</Text>
         </Pressable>
-        <Muted>The runner sends “a trade is waiting” through Expo push once a token is registered. Nothing is sent from this screen.</Muted>
+        <Muted>Nothing is sent from this screen.</Muted>
       </Card>
       <Card>
         <Muted>Mode</Muted>
-        <Body>Mock. Paper keys are not configured.</Body>
+        <Body>Alpaca paper. Account {paperFigures.accountNumber}. Live trading is locked.</Body>
       </Card>
     </Screen>
   );

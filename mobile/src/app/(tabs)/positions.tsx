@@ -1,63 +1,36 @@
-import { Text, View } from 'react-native';
-
-import { Body, Card, Eyebrow, Muted, NumberText, PracticeBanner, Screen, Title } from '../../components/ui';
-import { practiceCash, practiceEquity, practiceFills, practiceHoldings } from '../../practice';
-import { color, mono, monoBold, sansStrong } from '../../theme';
-
-function money(value: number): string {
-  return value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-}
+import { Body, Card, Eyebrow, Muted, PaperBanner, PaperMoneyCard, Screen, Title } from '../../components/ui';
+import { paperFigures, paperSnapshot } from '../../paperAccount';
+import { color, mono } from '../../theme';
+import { Text } from 'react-native';
 
 export default function PositionsScreen() {
+  const none = paperSnapshot.positions.length === 0;
   return (
     <Screen>
-      <PracticeBanner />
+      <PaperBanner />
       <Eyebrow>Positions</Eyebrow>
-      <Title>Practice book</Title>
-      <Muted>Marked at the 2026-11-27 public close. Unrealized is versus the practice fill, not a live quote.</Muted>
-      {practiceHoldings.map((row) => {
-        const unrealized = (row.mark - row.avgCost) * row.qty;
-        return (
-          <Card key={row.symbol}>
-            <Text style={{ ...sansStrong, color: color.cyan, fontSize: 13, letterSpacing: 1 }}>PRACTICE</Text>
-            <Body style={{ fontSize: 28, marginTop: 6 }}>{row.symbol}</Body>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
-              <View>
-                <Muted>Quantity</Muted>
-                <NumberText>{row.qty.toLocaleString('en-US', { maximumFractionDigits: 3 })}</NumberText>
-              </View>
-              <View>
-                <Muted>Avg cost</Muted>
-                <NumberText>{money(row.avgCost)}</NumberText>
-              </View>
-              <View>
-                <Muted>Mark</Muted>
-                <NumberText>{money(row.mark)}</NumberText>
-              </View>
-            </View>
-            <Muted>Unrealized</Muted>
-            <Text style={{ ...monoBold, color: unrealized >= 0 ? color.green : color.loss, fontSize: 22 }}>
-              {money(unrealized)}
-            </Text>
-          </Card>
-        );
-      })}
+      <Title>{none ? 'No positions' : `${paperSnapshot.positions.length} positions`}</Title>
+      <Muted>
+        {none
+          ? `Alpaca paper account ${paperFigures.accountNumber} is cash. No real money is in this account. Figures checked ${paperFigures.checkedAt}.`
+          : `Positions on Alpaca paper account ${paperFigures.accountNumber} as checked ${paperFigures.checkedAt}. No real money is in this account.`}
+      </Muted>
+      {none ? (
+        <Card>
+          <Body>No shares are held</Body>
+          <Muted>The paper book has no open position. Cash is the whole account.</Muted>
+        </Card>
+      ) : null}
+      <PaperMoneyCard />
       <Card>
-        <Muted>Practice cash</Muted>
-        <NumberText>{money(practiceCash)}</NumberText>
-        <Muted>Practice equity</Muted>
-        <NumberText>{money(practiceEquity)}</NumberText>
-      </Card>
-      <Card>
-        <Body>Recent practice fills</Body>
-        {practiceFills.map((fill) => (
-          <View key={fill.id} style={{ marginTop: 12 }}>
-            <Text style={{ ...mono, color: color.text, fontSize: 16 }}>
-              {fill.date} · {fill.side} {fill.qty.toLocaleString('en-US')} {fill.symbol} @ {money(fill.price)}
-            </Text>
-            <Muted>{fill.note}</Muted>
-          </View>
-        ))}
+        <Body>No fills</Body>
+        <Text style={{ ...mono, color: color.text, fontSize: 16, marginTop: 8 }}>
+          Open orders {paperSnapshot.open_order_count}
+        </Text>
+        <Text style={{ ...mono, color: color.text, fontSize: 16, marginTop: 4 }}>
+          Closed orders {paperSnapshot.closed_order_count}
+        </Text>
+        <Muted>Nothing has filled on this paper account in the snapshot.</Muted>
       </Card>
     </Screen>
   );

@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LAST_UPDATED } from '../buildInfo';
+import { paperFigures, paperSnapshot } from '../paperAccount';
 import { useTabBarMetrics } from '../tabBar';
 import { card, color, display, mono, monoBold, sans, sansStrong } from '../theme';
 
@@ -24,11 +25,57 @@ export function Screen({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PracticeBanner() {
+export function PaperBanner() {
   return (
     <View style={styles.banner}>
-      <Text style={styles.bannerText}>Practice data · no broker account</Text>
+      <Text style={styles.bannerText}>
+        Alpaca paper · {paperFigures.accountNumber} · no real money · checked {paperFigures.checkedAt}
+      </Text>
     </View>
+  );
+}
+
+export function SimulationBanner() {
+  return (
+    <View style={styles.banner}>
+      <Text style={styles.bannerText}>Past-price simulation · not this paper account</Text>
+    </View>
+  );
+}
+
+export function PaperMoneyCard() {
+  return (
+    <Card>
+      <Muted>Equity · Alpaca paper {paperFigures.accountNumber}</Muted>
+      <Text style={{ ...monoBold, color: color.text, fontSize: 36, lineHeight: 44, marginTop: 4 }}>
+        {paperFigures.equity}
+      </Text>
+      <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 8 }}>Cash {paperFigures.cash}</Text>
+      <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 4 }}>
+        Buying power {paperFigures.buyingPower}
+      </Text>
+      <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 4 }}>
+        Portfolio value {paperFigures.portfolioValue}
+      </Text>
+      <Muted>Figures checked {paperFigures.checkedAt}. No real money.</Muted>
+    </Card>
+  );
+}
+
+export function PaperConfigCard() {
+  const config = paperSnapshot.configurations;
+  return (
+    <Card>
+      <Muted>Paper configuration · {paperFigures.status}</Muted>
+      <View style={{ gap: 6, marginTop: 8 }}>
+        <Text style={styles.fact}>Max margin multiplier {config.max_margin_multiplier}</Text>
+        <Text style={styles.fact}>{config.no_shorting ? 'No shorting' : 'Shorting is on'}</Text>
+        <Text style={styles.fact}>Options level {config.max_options_trading_level}</Text>
+        <Text style={styles.fact}>
+          {config.fractional_trading ? 'Fractional trading on' : 'Fractional trading off'}
+        </Text>
+      </View>
+    </Card>
   );
 }
 
@@ -87,5 +134,6 @@ const styles = StyleSheet.create({
   body: { ...sans, color: color.text, fontSize: 17, lineHeight: 24 },
   muted: { ...sans, color: color.muted, fontSize: 15, lineHeight: 22 },
   number: { ...monoBold, fontSize: 20, lineHeight: 26 },
+  fact: { ...mono, color: color.text, fontSize: 15, lineHeight: 22 },
   updated: { ...mono, color: color.muted, fontSize: 13, lineHeight: 18 },
 });
