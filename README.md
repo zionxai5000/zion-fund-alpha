@@ -43,31 +43,39 @@ npm install
 npm run web
 ```
 
-A committed practice-only export is in `web-preview/`. Serve it with `python3 -m http.server 43125` from that folder. It has no broker and no keys. Live trading is locked off. The dev server (`npm run web`) is the same book while you are changing it.
+The practice-only export is built fresh for the permanent link (below). It has no broker and no keys. Live trading is locked off. The dev server (`npm run web`) is the same book while you are changing it.
 
 On a phone, the same project runs in Expo Go (`npx expo start` in `mobile/`). A standalone App Store build needs an Apple Developer account. Expo Go does not.
 
 ## Permanent practice link
 
-The bookmark is a GitHub Pages site of this practice book. A push to `main` on that GitHub repository runs `.github/workflows/pages.yml`, which stamps `Last updated`, exports the web app, and publishes it again at the same URL. The job refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`. Every page has a `noindex` meta tag, and `robots.txt` disallows crawlers.
+**Live link:** https://zionxai5000.github.io/zion-fund-alpha/ (practice data only, no broker keys, live trading off). The URL does not change. Every page has a `noindex` meta tag, and `robots.txt` disallows crawlers.
 
-Origin does not run that workflow, and it does not host a static site. Vercel’s Origin connection is not on a no-card plan. Quick tunnels expire. This machine can read the GitHub account `zionxai5000` and cannot create or push a repository.
+### Where the code lives now
 
-### One-time setup
+This GitHub repository, `zionxai5000/zion-fund-alpha`, is the home of the app from here on. It was imported on 2026-11-30 from the Cursor Origin draft `anthony-blow/tmp-1b107aef3436d90b` at commit `9b88d51`; Origin pushes do **not** reach GitHub or the link. Future Cursor cloud agents should be launched on `github.com/zionxai5000/zion-fund-alpha` and push to `main` here (or open a PR and merge it). Do not keep building on the Origin copy.
 
-This has not been published. Origin cannot run the workflow, and this machine can read `zionxai5000` on GitHub but cannot create a repository or push.
+### How the link updates
 
-Pick one. Both are $0 and neither asks for a card.
+`deploy/github-workflows/pages.yml` stamps `Last updated`, exports the web app with base path `/zion-fund-alpha`, runs `scripts/finalize_web_export.py` (which refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`), and publishes to GitHub Pages at the same URL on every push to `main`.
 
-**A. Public GitHub repository.** Create [github.com/new](https://github.com/new) under `zionxai5000`, name `zion-fund-alpha`, public, with no README, license, or gitignore. Push this `main` branch: `git remote add pages git@github.com:zionxai5000/zion-fund-alpha.git` then `git push -u pages main`. Actions runs **Practice site**. The URL is `https://zionxai5000.github.io/zion-fund-alpha/` and it does not change. Free Pages does not publish from a private repository, so the strategy source would be public. `noindex` only covers the website.
+The workflows (`pages.yml`, `tests.yml`, `paper-strategy.yml`) are parked in `deploy/github-workflows/` because the token that made the first push lacked GitHub's `workflow` scope. To switch on auto-deploy, once, with a token that has that scope:
 
-**B. Private source, public site.** Create the same repository as **private**, then connect it to Cloudflare Pages (free): build command `python3 scripts/stamp_practice_site.py && cd mobile && npm ci && npx expo export --platform web --output-dir dist && cd .. && python3 scripts/finalize_web_export.py mobile/dist`, output directory `mobile/dist`, production branch `main`, and leave `EXPO_BASE_URL` empty. The site is `https://zion-fund-alpha.pages.dev` (Cloudflare may add a short suffix). Pushes to that private `main` rebuild it. The GitHub Pages workflow stays unused on that path, because Pages will not build a private repository for free.
+```bash
+mkdir -p .github && git mv deploy/github-workflows .github/workflows
+git commit -m "Turn on GitHub Actions workflows" && git push
+```
 
-If the GitHub repository name is not `zion-fund-alpha`, the Pages workflow still sets the base path from the repository name. A repository named `something.github.io` is served at the domain root. Leave `EXPO_BASE_URL` empty for Cloudflare, because that host serves the site at the domain root.
+then set the Pages source to **GitHub Actions** (Settings, Pages). Until then the site is published by hand to the `gh-pages` branch (see below). Note that `paper-strategy.yml` is scheduled twice each weekday; with no secrets set it stays in mock mode.
 
-### Redeploy
+### Publish by hand (until the workflow is on)
 
-Push to `main` on the GitHub repository from the setup above. That is the trigger, whether GitHub Actions or Cloudflare Pages is the host. A push that only reaches Origin does not rebuild the phone link. The phone can keep the same bookmark.
+```bash
+python3 scripts/stamp_practice_site.py
+cd mobile && npm ci && CI=1 EXPO_NO_TELEMETRY=1 EXPO_BASE_URL=/zion-fund-alpha npx expo export --platform web --output-dir dist
+cd .. && python3 scripts/finalize_web_export.py mobile/dist
+# then commit the contents of mobile/dist to the gh-pages branch and push it
+```
 
 To check the export on this machine before a push:
 
