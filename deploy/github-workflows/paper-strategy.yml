@@ -1,0 +1,55 @@
+name: paper-strategy
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Which phase to run
+        type: choice
+        options:
+          - verify
+          - execute
+          - close
+        default: verify
+  schedule:
+    # 15:15 UTC is after the US cash open in both EST and EDT. Not the open.
+    - cron: "15 15 * * 1-5"
+    # 21:30 UTC is after the cash close in both EST and EDT.
+    - cron: "30 21 * * 1-5"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install .
+      - name: Choose phase
+        id: phase
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ inputs.phase }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "15 15 * * 1-5" ]; then
+            echo "value=execute" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=close" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run paper or mock runner
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_API_SECRET: ${{ secrets.ALPACA_API_SECRET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DEVICE_PUBLIC_KEY: ${{ secrets.DEVICE_PUBLIC_KEY }}
+          EXPO_PUSH_TOKEN: ${{ secrets.EXPO_PUSH_TOKEN }}
+          # paper downgrades to mock inside the runner when the keys are still empty.
+          # There is no input that selects live.
+          ZIONX_MODE: paper
+          DEFENSIVE_SYMBOL: BIL
+        run: python -m zionx run --phase "${{ steps.phase.outputs.value }}"

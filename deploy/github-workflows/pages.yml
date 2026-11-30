@@ -1,0 +1,64 @@
+name: Practice site
+
+# Runs on GitHub, on every push to main. Origin does not execute this file.
+# The job publishes the practice book to GitHub Pages and keeps the same URL.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: practice-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Stamp this build
+        run: python3 scripts/stamp_practice_site.py
+
+      - name: Choose the Pages base path
+        run: |
+          name="${GITHUB_REPOSITORY#*/}"
+          if [[ "$name" == *.github.io ]]; then
+            echo "EXPO_BASE_URL=" >> "$GITHUB_ENV"
+          else
+            echo "EXPO_BASE_URL=/$name" >> "$GITHUB_ENV"
+          fi
+
+      - name: Export the practice book
+        working-directory: mobile
+        env:
+          CI: "1"
+          EXPO_NO_TELEMETRY: "1"
+        run: |
+          npm ci
+          npx expo export --platform web --output-dir dist
+
+      - name: Refuse secrets, then add noindex
+        run: python3 scripts/finalize_web_export.py mobile/dist
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: mobile/dist
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

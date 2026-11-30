@@ -1,0 +1,33 @@
+import { Cinzel_600SemiBold } from '@expo-google-fonts/cinzel';
+import { JetBrainsMono_600SemiBold, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
+import { SourceSans3_400Regular, SourceSans3_600SemiBold } from '@expo-google-fonts/source-sans-3';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { View } from 'react-native';
+
+import { BookProvider } from '../state';
+import { color } from '../theme';
+
+export default function RootLayout() {
+  const [fontsReady] = useFonts({
+    Cinzel_600SemiBold,
+    JetBrainsMono_600SemiBold,
+    JetBrainsMono_700Bold,
+    SourceSans3_400Regular,
+    SourceSans3_600SemiBold,
+  });
+  if (!fontsReady) {
+    return <View style={{ flex: 1, backgroundColor: color.bg }} />;
+  }
+  return (
+    <BookProvider>
+      <StatusBar style="light" />
+      <View style={{ flex: 1, backgroundColor: color.bg, alignItems: 'center' }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: 520, backgroundColor: color.bg }}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
+        </View>
+      </View>
+    </BookProvider>
+  );
+}

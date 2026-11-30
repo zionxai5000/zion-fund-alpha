@@ -1,0 +1,16 @@
+.env
+.venv/
+src/*.egg-info/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+/data/
+reports/*.tmp
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+*.log
+.DS_Store

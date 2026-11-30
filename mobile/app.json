@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Zion Fund Alpha",
+    "slug": "zion-fund-alpha",
+    "scheme": "zion-fund-alpha",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.zionx.paper",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Face ID signs a trade approval on this phone. Zion Fund Alpha does not keep a broker key here."
+      }
+    },
+    "android": {
+      "package": "com.zionx.paper",
+      "adaptiveIcon": {
+        "backgroundColor": "#04070A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#04070A"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#2BE86A"
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
