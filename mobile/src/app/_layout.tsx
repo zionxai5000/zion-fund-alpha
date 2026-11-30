@@ -8,8 +8,10 @@ import { View } from 'react-native';
 
 import { BookProvider } from '../state';
 import { color } from '../theme';
+import { useVisualViewportHeight } from '../viewport';
 
 export default function RootLayout() {
+  const viewportHeight = useVisualViewportHeight();
   const [fontsReady] = useFonts({
     Cinzel_600SemiBold,
     JetBrainsMono_600SemiBold,
@@ -17,14 +19,24 @@ export default function RootLayout() {
     SourceSans3_400Regular,
     SourceSans3_600SemiBold,
   });
+  const shellHeight = viewportHeight ?? undefined;
   if (!fontsReady) {
-    return <View style={{ flex: 1, backgroundColor: color.bg }} />;
+    return <View style={{ flex: 1, height: shellHeight, backgroundColor: color.bg }} />;
   }
   return (
     <BookProvider>
       <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: color.bg, alignItems: 'center' }}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 520, backgroundColor: color.bg }}>
+      <View
+        style={{
+          flex: 1,
+          height: shellHeight,
+          maxHeight: shellHeight,
+          width: '100%',
+          backgroundColor: color.bg,
+          alignItems: 'center',
+        }}
+      >
+        <View style={{ flex: 1, width: '100%', maxWidth: 520, height: shellHeight, backgroundColor: color.bg }}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
         </View>
       </View>

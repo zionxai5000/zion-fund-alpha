@@ -2,16 +2,18 @@ import { ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LAST_UPDATED } from '../buildInfo';
+import { useTabBarMetrics } from '../tabBar';
 import { card, color, display, mono, monoBold, sans, sansStrong } from '../theme';
 
 export function Screen({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
+  const bar = useTabBarMetrics();
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={{
         paddingTop: insets.top + 18,
-        paddingBottom: 28,
+        paddingBottom: Math.max(36, bar.paddingBottom + 16),
         paddingHorizontal: 20,
         gap: 14,
       }}

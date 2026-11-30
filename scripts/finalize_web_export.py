@@ -43,6 +43,9 @@ def stamp_from_source() -> str:
     return match.group(1)
 
 
+VIEWPORT = "width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+
+
 def insert_meta(html: str, stamp: str) -> str:
     if 'name="robots"' not in html and "name='robots'" not in html:
         html = html.replace(
@@ -53,8 +56,22 @@ def insert_meta(html: str, stamp: str) -> str:
     if 'name="zion-build"' not in html:
         tag = f'<meta name="zion-build" content="{stamp}"/>'
         html = html.replace("<head>", "<head>" + tag, 1)
+    html = re.sub(
+        r'<meta name="viewport" content="[^"]*"\s*/?>',
+        f'<meta name="viewport" content="{VIEWPORT}"/>',
+        html,
+        count=1,
+    )
+    if 'name="viewport"' not in html:
+        html = html.replace(
+            "<head>",
+            f'<head><meta name="viewport" content="{VIEWPORT}"/>',
+            1,
+        )
     if 'name="robots"' not in html or 'name="zion-build"' not in html:
         raise SystemExit("could not add noindex or the build stamp to an html file")
+    if "viewport-fit=cover" not in html:
+        raise SystemExit("viewport-fit=cover is missing")
     return html
 
 
@@ -83,13 +100,17 @@ def main() -> None:
     if missing:
         raise SystemExit("practice bundle is missing: " + ", ".join(missing))
     index = (dist / "index.html").read_text()
-    if "noindex" not in index:
-        raise SystemExit("index.html has no noindex")
+    if "noindex" not in index or "viewport-fit=cover" not in index:
+        raise SystemExit("index.html is missing noindex or viewport-fit=cover")
+    if "100dvh" not in index or "100svh" not in index:
+        raise SystemExit("index.html is missing the visible-viewport height")
     if "<script" not in index or "favicon" not in index:
         raise SystemExit("index.html is missing the script bundle or the favicon")
     js = "\n".join(path.read_text(errors="ignore") for path in dist.rglob("*.js"))
     if stamp not in js or "Last updated" not in js:
         raise SystemExit("the footer stamp is not in the javascript bundle")
+    if "visualViewport" not in js:
+        raise SystemExit("the javascript bundle does not bind visualViewport")
     print(f"public bundle ok, last updated {stamp}, {len(html_files)} html files")
 
 
