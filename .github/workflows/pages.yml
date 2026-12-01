@@ -1,7 +1,7 @@
-name: Practice site
+name: Paper snapshot site
 
 # Runs on GitHub, on every push to main. Origin does not execute this file.
-# The job publishes the practice book to GitHub Pages and keeps the same URL.
+# The job publishes the paper snapshot to GitHub Pages and keeps the same URL.
 on:
   push:
     branches: [main]
@@ -43,7 +43,7 @@ jobs:
             echo "EXPO_BASE_URL=/$name" >> "$GITHUB_ENV"
           fi
 
-      - name: Export the practice book
+      - name: Export the paper snapshot
         working-directory: mobile
         env:
           CI: "1"

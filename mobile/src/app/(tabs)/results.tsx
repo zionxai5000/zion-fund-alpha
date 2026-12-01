@@ -1,8 +1,9 @@
 import { ScrollView, Text, View } from 'react-native';
 
 import { PracticeChart } from '../../components/PracticeChart';
-import { Body, Card, Eyebrow, Muted, PracticeBanner, Screen, Title } from '../../components/ui';
+import { Body, Card, Eyebrow, Muted, Screen, SimulationBanner, Title } from '../../components/ui';
 import report from '../../data/backtest.json';
+import { paperFigures } from '../../paperAccount';
 import { color, mono, monoBold } from '../../theme';
 
 function pct(value: number): string {
@@ -22,9 +23,13 @@ export default function ResultsScreen() {
   const strategyA = report.books.A;
   return (
     <Screen>
-      <PracticeBanner />
+      <SimulationBanner />
       <Eyebrow>Results vs SPY</Eyebrow>
-      <Title>Practice chart of the walk-forward</Title>
+      <Title>Past-price simulation</Title>
+      <Muted>
+        This walk-forward is a past-price simulation. It is not the record of Alpaca paper account{' '}
+        {paperFigures.accountNumber}.
+      </Muted>
       <Card>
         <PracticeChart />
       </Card>
@@ -32,6 +37,14 @@ export default function ResultsScreen() {
         {window.evaluation_start} to {window.evaluation_end} · {window.years.toFixed(2)} years ·{' '}
         {report.cost_bps_per_side} bps per side. Public adjusted closes. Same dividend treatment on every book.
       </Muted>
+      <Card>
+        <Muted>Last completed month-end in this simulation · {report.latest_strategy_a.signal_date}</Muted>
+        <Body style={{ marginTop: 8 }}>
+          SPY closed at {report.latest_strategy_a.close.toFixed(2)}. Its 200-day average was{' '}
+          {report.latest_strategy_a.sma_200.toFixed(2)}. Strategy A would have held {report.latest_strategy_a.symbol}.
+          That signal is not an order on the paper account.
+        </Body>
+      </Card>
       <Card>
         <Text style={{ ...mono, color: color.text, fontSize: 16, lineHeight: 24 }}>
           SPY buy-and-hold returned {pct(spy.total_return).replace('+', '')}. Strategy A returned{' '}
@@ -93,8 +106,8 @@ export default function ResultsScreen() {
       </Card>
       <Muted>
         At 5 bps per side, Strategy A total return was {pct(report.books_5bps.A.total_return).replace('+', '')} and
-        SPY was {pct(report.books_5bps.SPY.total_return).replace('+', '')}. Past prices are not a promise about the
-        paper account.
+        SPY was {pct(report.books_5bps.SPY.total_return).replace('+', '')}. Past prices are a simulation, not the
+        record of paper account {paperFigures.accountNumber}.
       </Muted>
     </Screen>
   );

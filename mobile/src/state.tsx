@@ -1,12 +1,9 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { practiceIdeas } from './practice';
-import report from './data/backtest.json';
 import {
   createDeviceKey,
   payloadHash,
-  randomHex,
   signApproval,
   verifyApproval,
   type DeviceKey,
@@ -27,12 +24,6 @@ export type Ticket = {
   expiresAt: string;
 };
 
-export type Holding = {
-  symbol: string;
-  qty: number;
-  avgCost: number;
-};
-
 type AuditLine = { at: string; action: string };
 
 type BookContextValue = {
@@ -41,54 +32,17 @@ type BookContextValue = {
   biometric: boolean;
   device: DeviceKey | null;
   tickets: Ticket[];
-  holding: Holding | null;
   killSwitch: boolean;
   notice: string | null;
   audit: AuditLine[];
   approve: (id: string) => Promise<void>;
   reject: (id: string) => void;
-  simulateRunner: () => void;
   toggleKill: () => void;
-  fileFreshSample: () => Promise<void>;
 };
 
 const BookContext = createContext<BookContextValue | null>(null);
-const BOOK_KEY = 'zionx.book.v2';
+const BOOK_KEY = 'zionx.book.v3';
 const DEVICE_KEY = 'zionx.device.v1';
-const SAMPLE_EQUITY = 100_000;
-
-const signal = report.latest_strategy_a;
-
-function rationaleForSignal(): string {
-  return `Sample ticket for the ${signal.signal_date} month-end. SPY closed at ${signal.close.toFixed(
-    2,
-  )} and its 200-day average was ${signal.sma_200.toFixed(2)}, so Strategy A holds ${signal.symbol}. This phone cannot send the order.`;
-}
-
-async function makeTicket(): Promise<Ticket> {
-  const targets =
-    signal.symbol === 'SPY'
-      ? { BIL: 0, SPY: 1 }
-      : { BIL: 1, SPY: 0 };
-  const payload = {
-    purpose: 'strategy',
-    rationale: rationaleForSignal(),
-    strategy: 'A',
-    targets,
-  };
-  const createdAt = new Date();
-  const expiresAt = new Date(createdAt.getTime() + 20 * 60 * 60 * 1000);
-  return {
-    id: await randomHex(16),
-    nonce: await randomHex(16),
-    status: 'pending',
-    rationale: payload.rationale,
-    targets,
-    payloadHash: await payloadHash(payload),
-    createdAt: createdAt.toISOString(),
-    expiresAt: expiresAt.toISOString(),
-  };
-}
 
 function expired(ticket: Ticket, now = new Date()): boolean {
   return now.getTime() >= new Date(ticket.expiresAt).getTime();
@@ -99,19 +53,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [biometric, setBiometric] = useState(false);
   const [device, setDevice] = useState<DeviceKey | null>(null);
-  const [tickets, setTickets] = useState<Ticket[]>(() =>
-    practiceIdeas.map((idea) => ({
-      id: idea.id,
-      nonce: idea.id,
-      status: 'pending' as const,
-      rationale: idea.rationale,
-      targets: { [idea.symbol]: idea.side === 'buy' ? 1 : 0 },
-      payloadHash: 'practice',
-      createdAt: '2026-11-27T21:30:00.000Z',
-      expiresAt: idea.expiresAt,
-    })),
-  );
-  const [holding, setHolding] = useState<Holding | null>(null);
+  // The paper snapshot has no orders. Do not restore an older local sample book.
+  const [tickets, setTickets] = useState<Ticket[]>([]);
   const [killSwitch, setKillSwitch] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [audit, setAudit] = useState<AuditLine[]>([]);
@@ -136,7 +79,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
           setReady(true);
         }
       } catch (err) {
-        if (!cancel) setError(err instanceof Error ? err.message : 'The book failed to open.');
+        if (!cancel) setError(err instanceof Error ? err.message : 'The book did not open.');
       }
     })();
     return () => {
@@ -146,10 +89,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    writeStored(
-      BOOK_KEY,
-      JSON.stringify({ tickets, killSwitch, audit }),
-    ).catch(() => undefined);
+    writeStored(BOOK_KEY, JSON.stringify({ tickets, killSwitch, audit })).catch(() => undefined);
   }, [ready, tickets, killSwitch, audit]);
 
   const value = useMemo<BookContextValue>(
@@ -159,7 +99,6 @@ export function BookProvider({ children }: { children: ReactNode }) {
       biometric,
       device,
       tickets,
-      holding,
       killSwitch,
       notice,
       audit,
@@ -167,7 +106,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
         const ticket = tickets.find((item) => item.id === id);
         if (!device || !ticket) return;
         if (killSwitch) {
-          setNotice('The kill switch is on. Nothing can be signed.');
+          setNotice('The kill switch is on. Nothing can be signed. Live trading stays locked.');
           return;
         }
         if (ticket.status !== 'pending') {
@@ -176,7 +115,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
         }
         if (expired(ticket)) {
           setTickets((current) => current.map((item) => (item.id === id ? { ...item, status: 'expired' } : item)));
-          setNotice('This ticket expired. It was practice data, and nothing was sent.');
+          setNotice('This ticket expired. Nothing was sent.');
           return;
         }
         if (biometric) {
@@ -199,40 +138,15 @@ export function BookProvider({ children }: { children: ReactNode }) {
         setTickets((current) =>
           current.map((item) => (item.id === id ? { ...item, status: 'approved', signature, payloadHash: hash } : item)),
         );
-        setAudit((lines) => [{ at: new Date().toISOString(), action: `Signed practice ticket ${id}` }, ...lines].slice(0, 8));
-        setNotice('Signed in the browser only. No broker was contacted.');
+        setAudit((lines) => [{ at: new Date().toISOString(), action: `Signed ticket ${id}` }, ...lines].slice(0, 8));
+        setNotice('Signed on this device only. No order was sent.');
       },
       reject: (id: string) => {
         const ticket = tickets.find((item) => item.id === id);
         if (!ticket || ticket.status !== 'pending') return;
         setTickets((current) => current.map((item) => (item.id === id ? { ...item, status: 'rejected' } : item)));
-        setAudit((lines) => [{ at: new Date().toISOString(), action: `Rejected practice ticket ${id}` }, ...lines].slice(0, 8));
+        setAudit((lines) => [{ at: new Date().toISOString(), action: `Rejected ticket ${id}` }, ...lines].slice(0, 8));
         setNotice('Rejected. No order was created.');
-      },
-      simulateRunner: () => {
-        const ticket = tickets.find((item) => item.status === 'approved');
-        if (killSwitch) {
-          setNotice('The kill switch blocks the runner, including this preview.');
-          return;
-        }
-        if (!ticket) {
-          setNotice('The runner will not touch a ticket that is not approved.');
-          return;
-        }
-        if (expired(ticket)) {
-          setTickets((current) =>
-            current.map((item) => (item.id === ticket.id ? { ...item, status: 'expired' } : item)),
-          );
-          setNotice('The approval expired before the session.');
-          return;
-        }
-        setTickets((current) =>
-          current.map((item) => (item.id === ticket.id ? { ...item, status: 'consumed' } : item)),
-        );
-        setAudit((lines) =>
-          [{ at: new Date().toISOString(), action: 'Practice runner consumed a ticket. No broker was called.' }, ...lines].slice(0, 8),
-        );
-        setNotice('Practice only. No broker was contacted.');
       },
       toggleKill: () => {
         setKillSwitch((current) => {
@@ -240,18 +154,16 @@ export function BookProvider({ children }: { children: ReactNode }) {
           setAudit((lines) =>
             [{ at: new Date().toISOString(), action: next ? 'Kill switch on' : 'Kill switch off' }, ...lines].slice(0, 8),
           );
-          setNotice(next ? 'Kill switch on. New signatures and the mock runner are blocked.' : 'Kill switch off.');
+          setNotice(
+            next
+              ? 'Kill switch on. This is a local control. Live trading stays locked.'
+              : 'Kill switch off. Live trading stays locked.',
+          );
           return next;
         });
       },
-      fileFreshSample: async () => {
-        const fresh = await makeTicket();
-        setTickets((current) => [...current, fresh]);
-        setNotice('A new practice ticket is waiting. Nothing was sent.');
-        setAudit((lines) => [{ at: fresh.createdAt, action: 'Fresh sample ticket filed' }, ...lines].slice(0, 8));
-      },
     }),
-    [ready, error, biometric, device, tickets, holding, killSwitch, notice, audit],
+    [ready, error, biometric, device, tickets, killSwitch, notice, audit],
   );
 
   return <BookContext.Provider value={value}>{children}</BookContext.Provider>;
@@ -262,6 +174,3 @@ export function useBook(): BookContextValue {
   if (!value) throw new Error('BookProvider is missing');
   return value;
 }
-
-export const sampleEquity = SAMPLE_EQUITY;
-export const latestSignal = signal;

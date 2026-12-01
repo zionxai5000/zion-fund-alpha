@@ -2,7 +2,7 @@
 
 A private paper book for one person, Alex. Strategy code proposes trades. Alex signs them on the phone. The runner is the only thing that can send an order, and in this build that order can only go to Alpaca's paper endpoint, on the free IEX feed. Live trading is a function that always refuses. The app has no control that turns it on.
 
-There is no Alpaca account wired up here. With the keys left blank, everything runs as a mock: signals from public prices, a local ledger, and a sample book on the phone.
+The public site shows a snapshot of Alpaca paper account PA36BJNCD, checked 2026-11-30 4:49 PM CT: cash, equity, and buying power are each $100,000.00, with no positions and no orders. That is paper money. The API keys are not in this repository, not on the phone, and not on the page. The runner in this repo still will not send an order, because those keys are not here.
 
 ## Run the tests
 
@@ -43,13 +43,13 @@ npm install
 npm run web
 ```
 
-The practice-only export is built fresh for the permanent link (below). It has no broker and no keys. Live trading is locked off. The dev server (`npm run web`) is the same book while you are changing it.
+The web export is built fresh for the permanent link (below). It shows the paper snapshot and has no broker keys. Live trading is locked off. The dev server (`npm run web`) is the same book while you are changing it.
 
 On a phone, the same project runs in Expo Go (`npx expo start` in `mobile/`). A standalone App Store build needs an Apple Developer account. Expo Go does not.
 
-## Permanent practice link
+## Permanent link
 
-**Live link:** https://zionxai5000.github.io/zion-fund-alpha/ (practice data only, no broker keys, live trading off). The URL does not change. Every page has a `noindex` meta tag, and `robots.txt` disallows crawlers.
+**Live link:** https://zionxai5000.github.io/zion-fund-alpha/ (Alpaca paper account PA36BJNCD as checked 2026-11-30 4:49 PM CT, no broker keys on the page, live trading off). The URL does not change. Every page has a `noindex` meta tag, and `robots.txt` disallows crawlers.
 
 ### Where the code lives now
 
@@ -57,44 +57,31 @@ This GitHub repository, `zionxai5000/zion-fund-alpha`, is the home of the app fr
 
 ### How the link updates
 
-`deploy/github-workflows/pages.yml` stamps `Last updated`, exports the web app with base path `/zion-fund-alpha`, runs `scripts/finalize_web_export.py` (which refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`), and publishes to GitHub Pages at the same URL on every push to `main`.
+`.github/workflows/pages.yml` runs on every push to `main`. It stamps `Last updated`, exports the web app with base path `/zion-fund-alpha`, runs `scripts/finalize_web_export.py` (which refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`), and publishes to GitHub Pages at the same URL. The Pages source is GitHub Actions.
 
-The workflows (`pages.yml`, `tests.yml`, `paper-strategy.yml`) are parked in `deploy/github-workflows/` because the token that made the first push lacked GitHub's `workflow` scope. To switch on auto-deploy, once, with a token that has that scope:
+`.github/workflows/tests.yml` runs the test suite on every push and pull request.
 
-```bash
-mkdir -p .github && git mv deploy/github-workflows .github/workflows
-git commit -m "Turn on GitHub Actions workflows" && git push
-```
+`deploy/github-workflows/paper-strategy.yml` stays parked. Do not move it into `.github/workflows` as part of publishing the site. It is scheduled twice each weekday, and the morning run can execute approved tickets. It is not installed, so GitHub does not run it.
 
-then set the Pages source to **GitHub Actions** (Settings, Pages). Until then the site is published by hand to the `gh-pages` branch (see below). Note that `paper-strategy.yml` is scheduled twice each weekday; with no secrets set it stays in mock mode.
-
-### Publish by hand (until the workflow is on)
+### Check the export locally
 
 ```bash
 python3 scripts/stamp_practice_site.py
 cd mobile && npm ci && CI=1 EXPO_NO_TELEMETRY=1 EXPO_BASE_URL=/zion-fund-alpha npx expo export --platform web --output-dir dist
 cd .. && python3 scripts/finalize_web_export.py mobile/dist
-# then commit the contents of mobile/dist to the gh-pages branch and push it
 ```
 
-To check the export on this machine before a push:
+`mobile/dist/build.txt` is the stamp. `mobile/dist` is gitignored. Do not copy `.env` into `mobile/`. The site itself is published by the Pages workflow, not by committing `mobile/dist`.
 
-```bash
-python3 scripts/stamp_practice_site.py
-cd mobile && npm ci && EXPO_NO_TELEMETRY=1 npx expo export --platform web --output-dir dist
-cd .. && python3 scripts/finalize_web_export.py mobile/dist
-```
+## Runner keys stay off the site
 
-`mobile/dist/build.txt` is the stamp. `mobile/dist` is gitignored. Do not copy `.env` into `mobile/`.
+The phone page is the paper snapshot. It cannot place an order. A paper key, if you run the runner yourself, belongs in `.env` on that runner only. Do not generate a live key. Do not put either key in `mobile/`, in the snapshot, or in the web export.
 
-## Plug in Alpaca paper later
+1. Copy `.env.example` to `.env` on the runner machine.
+2. Set `ALPACA_API_KEY` and `ALPACA_API_SECRET` there, to the paper key and secret.
+3. Set `ZIONX_MODE=paper`.
 
-1. Open a paper account at [Alpaca](https://app.alpaca.markets). Do not generate a live key for this repo.
-2. Copy `.env.example` to `.env`.
-3. Set `ALPACA_API_KEY` and `ALPACA_API_SECRET` to the paper key and secret.
-4. Set `ZIONX_MODE=paper`.
-
-The client is constructed with `paper=True`, which points at `https://paper-api.alpaca.markets`. Quotes use `DataFeed.IEX`. If the keys are missing, `ZIONX_MODE=paper` drops back to mock instead of failing the scheduled job. `ZIONX_MODE=live` exits without sending anything. Setting `LIVE_TRADING_ENABLED` in the environment does nothing: the flag is a constant in `src/zionx/config.py`.
+The client is constructed with `paper=True`, which points at `https://paper-api.alpaca.markets`. Quotes use `DataFeed.IEX`. If the keys are missing, `ZIONX_MODE=paper` drops back to mock instead of failing the scheduled job. `ZIONX_MODE=live` exits without sending anything. Setting `LIVE_TRADING_ENABLED` in the environment does nothing: the flag is a constant in `src/zionx/config.py`, and it stays `False`.
 
 Orders are day limits priced from the quote: buys at or below the ask, sells at or above the bid. Market orders and market-on-open are rejected.
 
@@ -114,7 +101,7 @@ The private key stays on the device.
 
 ## Scheduled runner
 
-`.github/workflows/paper-strategy.yml` runs on weekdays at 15:15 UTC (after the cash open, both winter and summer) and 21:30 UTC (after the close). The morning run verifies signatures and can execute approved tickets. The evening run reconciles and, on a completed month-end, files a Strategy A proposal. It does not submit that proposal. Secrets to add when you have them:
+`deploy/github-workflows/paper-strategy.yml` is not installed. Do not move it into `.github/workflows` to turn the site on. If it were installed, it would run on weekdays at 15:15 UTC (after the cash open, both winter and summer) and 21:30 UTC (after the close). The morning run verifies signatures and can execute approved tickets. The evening run reconciles and, on a completed month-end, files a Strategy A proposal. It does not submit that proposal. No Actions secrets are set for it. Do not add any to publish the site. The names it would read, if it were ever installed, are:
 
 - `ALPACA_API_KEY`
 - `ALPACA_API_SECRET`
@@ -123,7 +110,7 @@ The private key stays on the device.
 - `DEVICE_PUBLIC_KEY`
 - `EXPO_PUSH_TOKEN`
 
-Until those exist, the workflow stays in mock.
+With those unset, that workflow would stay in mock. While the file stays in `deploy/`, it does not run.
 
 Locally:
 
@@ -167,7 +154,7 @@ None of the previous trading-lab code is in this repository, and nothing here im
 
 ## Still yours to decide
 
-- Alpaca paper keys. Nothing here can place a paper order until those exist.
+- The runner's paper keys stay in the environment, not in git and not on the public page. This repository still cannot place an order.
 - Whether to use an Apple Developer account. The web build and Expo Go do not need one. An App Store install does, and that fee is outside the free-tier budget.
 - How long the paper book should run before any conversation about live trading. This repo cannot promote itself. Live stays compiled off.
 - Supabase project and the Expo push token, when you want the phone to read the real ledger instead of the sample.

@@ -1,24 +1,19 @@
 import { Image, Text, View } from 'react-native';
 
-import { PracticeChart } from '../../components/PracticeChart';
-import { Body, Card, Eyebrow, Muted, PracticeBanner, Screen, Title } from '../../components/ui';
-import { practiceCash, practiceEquity, practiceHoldings, practiceIdeas } from '../../practice';
-import { latestSignal, useBook } from '../../state';
-import { color, mono, monoBold, sans } from '../../theme';
+import { Body, Card, Eyebrow, Muted, PaperBanner, PaperConfigCard, PaperMoneyCard, Screen, Title } from '../../components/ui';
+import { paperFigures, paperSnapshot } from '../../paperAccount';
+import { useBook } from '../../state';
+import { color, mono, sans } from '../../theme';
 
 function Logo() {
   return (
     <Image
       source={require('../../../assets/brand/logo-neon.png')}
-      style={{ width: 210, height: 210, marginLeft: -18 }}
+      style={{ width: 132, height: 132, marginLeft: -8 }}
       resizeMode="contain"
       accessibilityLabel="Zion Fund Alpha"
     />
   );
-}
-
-function money(value: number): string {
-  return value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 }
 
 export default function TodayScreen() {
@@ -37,48 +32,41 @@ export default function TodayScreen() {
       <Screen>
         <Logo />
         <Title>Opening the book</Title>
-        <Muted>Loading the sample ledger on this device.</Muted>
+        <Muted>Loading the Alpaca paper snapshot.</Muted>
       </Screen>
     );
   }
-  const waiting = book.tickets.filter((ticket) => ticket.status === 'pending').length;
-  const headline = book.killSwitch
-    ? 'Kill switch is on'
-    : waiting > 0
-      ? `${waiting} practice trades are waiting`
-      : 'Practice book is quiet';
+  const headline = book.killSwitch ? 'Kill switch is on' : 'Paper book is quiet';
   return (
     <Screen>
-      <PracticeBanner />
+      <PaperBanner />
       <Logo />
-      <Eyebrow>Alex · practice book</Eyebrow>
+      <Eyebrow>Alex · Alpaca paper</Eyebrow>
       <Title>{headline}</Title>
-      <Muted>Two practice ideas are waiting. Nothing on this screen is a broker account.</Muted>
+      <Muted>
+        Account {paperFigures.accountNumber} is {paperFigures.status}. No positions and no orders. No real money is in
+        this account.
+      </Muted>
       {book.notice ? (
         <Card>
           <Body>{book.notice}</Body>
         </Card>
       ) : null}
+      <PaperMoneyCard />
       <Card>
-        <Muted>Practice equity · marked 2026-11-27</Muted>
-        <Text style={{ ...monoBold, color: color.text, fontSize: 48, lineHeight: 54, marginTop: 4 }}>
-          {money(practiceEquity)}
+        <Muted>Positions and orders</Muted>
+        <Text style={{ ...mono, color: color.text, fontSize: 16, marginTop: 8 }}>
+          Positions {paperSnapshot.positions.length}
         </Text>
-        <Text style={{ color: color.text, marginTop: 6, ...mono, fontSize: 15 }}>
-          Cash {money(practiceCash)} · {practiceHoldings.map((row) => row.symbol).join(' + ')} · {practiceIdeas.length} ideas
+        <Text style={{ ...mono, color: color.text, fontSize: 16, marginTop: 4 }}>
+          Open orders {paperSnapshot.open_order_count}
         </Text>
+        <Text style={{ ...mono, color: color.text, fontSize: 16, marginTop: 4 }}>
+          Closed orders {paperSnapshot.closed_order_count}
+        </Text>
+        <Muted>Checked {paperFigures.checkedAt}. Currency {paperSnapshot.currency}.</Muted>
       </Card>
-      <Card>
-        <Muted>Practice curve vs SPY</Muted>
-        <PracticeChart />
-      </Card>
-      <Card>
-        <Muted>Last completed month-end · {latestSignal.signal_date}</Muted>
-        <Body style={{ marginTop: 8 }}>
-          SPY closed at {latestSignal.close.toFixed(2)}. Its 200-day average was {latestSignal.sma_200.toFixed(2)}.
-          Strategy A would hold {latestSignal.symbol}.
-        </Body>
-      </Card>
+      <PaperConfigCard />
       <Card>
         <Muted>Rules armed</Muted>
         <View style={{ gap: 6, marginTop: 8 }}>
