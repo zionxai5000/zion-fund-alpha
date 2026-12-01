@@ -57,35 +57,21 @@ This GitHub repository, `zionxai5000/zion-fund-alpha`, is the home of the app fr
 
 ### How the link updates
 
-`deploy/github-workflows/pages.yml` stamps `Last updated`, exports the web app with base path `/zion-fund-alpha`, runs `scripts/finalize_web_export.py` (which refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`), and would publish to GitHub Pages at the same URL on every push to `main`. The workflow file stays parked in `deploy/github-workflows/` and is not enabled.
+`.github/workflows/pages.yml` runs on every push to `main`. It stamps `Last updated`, exports the web app with base path `/zion-fund-alpha`, runs `scripts/finalize_web_export.py` (which refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`), and publishes to GitHub Pages at the same URL. The Pages source is GitHub Actions.
 
-The workflows (`pages.yml`, `tests.yml`, `paper-strategy.yml`) are parked in `deploy/github-workflows/` because the token that made the first push lacked GitHub's `workflow` scope. To switch on auto-deploy, once, with a token that has that scope:
+`.github/workflows/tests.yml` runs the test suite on every push and pull request.
 
-```bash
-mkdir -p .github && git mv deploy/github-workflows .github/workflows
-git commit -m "Turn on GitHub Actions workflows" && git push
-```
+`deploy/github-workflows/paper-strategy.yml` stays parked. Do not move it into `.github/workflows` as part of publishing the site. It is scheduled twice each weekday, and the morning run can execute approved tickets. It is not installed, so GitHub does not run it.
 
-then set the Pages source to **GitHub Actions** (Settings, Pages). Until then the site is published by hand to the `gh-pages` branch (see below). Note that `paper-strategy.yml` is scheduled twice each weekday; with no secrets set it stays in mock mode.
-
-### Publish by hand (until the workflow is on)
+### Check the export locally
 
 ```bash
 python3 scripts/stamp_practice_site.py
 cd mobile && npm ci && CI=1 EXPO_NO_TELEMETRY=1 EXPO_BASE_URL=/zion-fund-alpha npx expo export --platform web --output-dir dist
 cd .. && python3 scripts/finalize_web_export.py mobile/dist
-# then commit the contents of mobile/dist to the gh-pages branch and push it
 ```
 
-To check the export on this machine before a push:
-
-```bash
-python3 scripts/stamp_practice_site.py
-cd mobile && npm ci && EXPO_NO_TELEMETRY=1 npx expo export --platform web --output-dir dist
-cd .. && python3 scripts/finalize_web_export.py mobile/dist
-```
-
-`mobile/dist/build.txt` is the stamp. `mobile/dist` is gitignored. Do not copy `.env` into `mobile/`.
+`mobile/dist/build.txt` is the stamp. `mobile/dist` is gitignored. Do not copy `.env` into `mobile/`. The site itself is published by the Pages workflow, not by committing `mobile/dist`.
 
 ## Runner keys stay off the site
 
@@ -115,7 +101,7 @@ The private key stays on the device.
 
 ## Scheduled runner
 
-`.github/workflows/paper-strategy.yml` runs on weekdays at 15:15 UTC (after the cash open, both winter and summer) and 21:30 UTC (after the close). The morning run verifies signatures and can execute approved tickets. The evening run reconciles and, on a completed month-end, files a Strategy A proposal. It does not submit that proposal. Secrets to add when you have them:
+`deploy/github-workflows/paper-strategy.yml` is not installed. Do not move it into `.github/workflows` to turn the site on. If it were installed, it would run on weekdays at 15:15 UTC (after the cash open, both winter and summer) and 21:30 UTC (after the close). The morning run verifies signatures and can execute approved tickets. The evening run reconciles and, on a completed month-end, files a Strategy A proposal. It does not submit that proposal. No Actions secrets are set for it. Do not add any to publish the site. The names it would read, if it were ever installed, are:
 
 - `ALPACA_API_KEY`
 - `ALPACA_API_SECRET`
@@ -124,7 +110,7 @@ The private key stays on the device.
 - `DEVICE_PUBLIC_KEY`
 - `EXPO_PUSH_TOKEN`
 
-Until those exist, the workflow stays in mock.
+With those unset, that workflow would stay in mock. While the file stays in `deploy/`, it does not run.
 
 Locally:
 

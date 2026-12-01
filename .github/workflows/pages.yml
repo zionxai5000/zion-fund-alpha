@@ -1,6 +1,5 @@
 name: Paper snapshot site
 
-# Parked. Do not move this file into .github/workflows unless auto-deploy is requested.
 # Runs on GitHub, on every push to main. Origin does not execute this file.
 # The job publishes the paper snapshot to GitHub Pages and keeps the same URL.
 on:
