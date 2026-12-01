@@ -57,7 +57,9 @@ This GitHub repository, `zionxai5000/zion-fund-alpha`, is the home of the app fr
 
 ### How the link updates
 
-`.github/workflows/pages.yml` runs on every push to `main`. It stamps `Last updated`, exports the web app with base path `/zion-fund-alpha`, runs `scripts/finalize_web_export.py` (which refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`), and publishes to GitHub Pages at the same URL. The Pages source is GitHub Actions.
+`.github/workflows/pages.yml` runs on every push to `main`. The build job stamps `Last updated`, exports the web app with base path `/zion-fund-alpha`, runs `scripts/finalize_web_export.py` (which refuses the upload if the bundle contains a broker key, a Supabase service key, or `LIVE_TRADING_ENABLED = True`), and uploads a Pages artifact. The deploy job publishes that artifact to the same URL once GitHub will accept it.
+
+The `github-pages` environment currently allows deployments only from the `gh-pages` branch, so a run on `main` is rejected at deploy and does not change the live site. A repository admin has to allow `main` under Settings, Environments, github-pages, Deployment branches, then set the Pages source to GitHub Actions under Settings, Pages. Until both of those are set, the URL stays on the `gh-pages` branch.
 
 `.github/workflows/tests.yml` runs the test suite on every push and pull request.
 

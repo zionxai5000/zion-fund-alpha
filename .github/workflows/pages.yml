@@ -1,7 +1,9 @@
 name: Paper snapshot site
 
 # Runs on GitHub, on every push to main. Origin does not execute this file.
-# The job publishes the paper snapshot to GitHub Pages and keeps the same URL.
+# Build does not use the github-pages environment, so it can still upload an
+# artifact when that environment only allows the gh-pages branch. Deploy
+# publishes the same URL once main is allowed to deploy there.
 on:
   push:
     branches: [main]
@@ -17,11 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,6 +58,13 @@ jobs:
         with:
           path: mobile/dist
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
