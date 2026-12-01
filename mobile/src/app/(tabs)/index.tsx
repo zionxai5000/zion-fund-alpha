@@ -1,6 +1,8 @@
-import { Image, Text, View } from 'react-native';
+import { Image, Text } from 'react-native';
 
 import { Body, Card, Eyebrow, Muted, PaperBanner, PaperConfigCard, PaperMoneyCard, Screen, Title } from '../../components/ui';
+import { RulesArmed } from '../../learn/rules';
+import { ChapterLink, LearnHomeLink } from '../../learn/sheet';
 import { paperFigures, paperSnapshot } from '../../paperAccount';
 import { useBook } from '../../state';
 import { color, mono, sans } from '../../theme';
@@ -47,6 +49,11 @@ export default function TodayScreen() {
         Account {paperFigures.accountNumber} is {paperFigures.status}. No positions and no orders. No real money is in
         this account.
       </Muted>
+      {!book.killSwitch && paperSnapshot.positions.length === 0 && paperSnapshot.orders.length === 0 ? (
+        <Text style={{ ...sans, color: color.muted, fontSize: 15, lineHeight: 22 }}>
+          Quiet is normal: nothing has been bought. What would change this screen? <ChapterLink n={4} label="Chapter 4" />
+        </Text>
+      ) : null}
       {book.notice ? (
         <Card>
           <Body>{book.notice}</Body>
@@ -69,20 +76,7 @@ export default function TodayScreen() {
       <PaperConfigCard />
       <Card>
         <Muted>Rules armed</Muted>
-        <View style={{ gap: 6, marginTop: 8 }}>
-          {[
-            'New buys stop at −2% on the day or −4% on the week',
-            '−10% from the peak files a flatten to T-bills and suspends the book',
-            'Six orders a day, then stop',
-            'A quote older than 15 minutes blocks the order',
-            'Three broker rejects halt the runner',
-            'No averaging down, leverage, shorts, options, or crypto',
-          ].map((rule) => (
-            <Text key={rule} style={{ ...sans, color: color.text, fontSize: 16, lineHeight: 22 }}>
-              {rule}
-            </Text>
-          ))}
-        </View>
+        <RulesArmed />
       </Card>
       {book.audit.length > 0 ? (
         <Card>
@@ -94,6 +88,7 @@ export default function TodayScreen() {
           ))}
         </Card>
       ) : null}
+      <LearnHomeLink quiet />
     </Screen>
   );
 }

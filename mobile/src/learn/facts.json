@@ -1,0 +1,319 @@
+{
+  "strategyC": {
+    "period": "2007-01-02 to 2026-11-27",
+    "cagr": "5.21%",
+    "maxDrawdown": "−8.0%",
+    "sharpe": "0.63",
+    "year2008": "+10.2%",
+    "year2022": "−2.5%",
+    "worstYear": "−3.9%",
+    "haltTrips": "0",
+    "source": "BOOK §2b"
+  },
+  "strategyCFive": {
+    "cagr": "4.53%",
+    "maxDrawdown": "−7.6%",
+    "sharpe": "0.58",
+    "note": "5-ETF variant in bt.py CAND (SPY, EFA, IEF, GLD, TLT). The book does not give this variant its own start date.",
+    "source": "BOOK, backtest-universe note after §11"
+  },
+  "strategyABook": {
+    "period": "2007-01-02 to 2026-11-27",
+    "cagr": "8.04%",
+    "maxDrawdown": "−26.9%",
+    "sharpe": "0.55",
+    "year2008": "+0.2%",
+    "year2022": "−21.3%",
+    "haltTrips": "9",
+    "source": "BOOK §2b"
+  },
+  "spyBook": {
+    "period": "2007-01-02 to 2026-11-27",
+    "cagr": "10.47%",
+    "maxDrawdown": "−55.2%",
+    "year2008": "−36.8%",
+    "year2022": "−18.2%",
+    "haltTrips": "8",
+    "from2005Cagr": "10.70%",
+    "source": "BOOK §2d"
+  },
+  "sgovProxy": {
+    "cagr": "1.57%",
+    "maxDrawdown": "0.0%",
+    "year2008": "+1.3%",
+    "year2022": "+2.0%",
+    "from2005Cagr": "1.74%",
+    "source": "BOOK §2b and §2d"
+  },
+  "gatesFrom2007": {
+    "design2": "0 days / 1 week",
+    "strategyC": "1 day / 2 weeks",
+    "spy": "213 days / 49 weeks",
+    "meaning": "Days down 2% or more, then weeks down 4% or more.",
+    "source": "BOOK §2d"
+  },
+  "haltWords": {
+    "app": "−10% from the peak files a flatten to T-bills and suspends the book",
+    "book": "Down 10% from peak: go to cash and halt until you review.",
+    "bookSource": "BOOK §2f",
+    "appSource": "APP Rules armed"
+  },
+  "vol": {
+    "window": "63 trading days, stated per year",
+    "target": "8%",
+    "scale": "Scale down only, never up. Each fund capped at 50%.",
+    "spyAlone": "2.1%",
+    "source": "BOOK §1",
+    "nov30": [
+      {"ticker": "SPY", "vol": "19.9%"},
+      {"ticker": "QQQ", "vol": "31.0%"},
+      {"ticker": "IWM", "vol": "20.8%"},
+      {"ticker": "EFA", "vol": "17.2%"},
+      {"ticker": "IEF", "vol": "6.3%"},
+      {"ticker": "TLT", "vol": "11.1%"},
+      {"ticker": "GLD", "vol": "25.9%"}
+    ]
+  },
+  "crypto": {
+    "asOf": "Nov 30, 2026 6:11 PM CT",
+    "source": "BOOK §4a",
+    "rows": [
+      {"pair": "BTC/USD", "last": "$59,403.44", "sma": "$71,841.51", "vol": "37.4%", "passes": "no"},
+      {"pair": "ETH/USD", "last": "$1,658.56", "sma": "$2,104.10", "vol": "50.5%", "passes": "no"},
+      {"pair": "SOL/USD", "last": "$72.28", "sma": "blank", "vol": "blank", "passes": "blank"}
+    ]
+  },
+  "nov30": {
+    "asOf": "Nov 30, 2026 close",
+    "tbill12": "+3.79%",
+    "source": "BOOK §1",
+    "rows": [
+      {"ticker": "SPY", "close": "732.92", "sma": "729.00", "above": "yes (+0.54%)", "ret12": "+9.0%", "beats": "yes", "eligible": "yes"},
+      {"ticker": "QQQ", "close": "658.15", "sma": "679.54", "above": "no", "ret12": "+7.6%", "beats": "yes", "eligible": "no"},
+      {"ticker": "IWM", "close": "273.60", "sma": "277.99", "above": "no", "ret12": "+11.8%", "beats": "yes", "eligible": "no"},
+      {"ticker": "EFA", "close": "100.43", "sma": "102.55", "above": "no", "ret12": "+9.5%", "beats": "yes", "eligible": "no"},
+      {"ticker": "IEF", "close": "91.63", "sma": "92.08", "above": "no", "ret12": "−2.4%", "beats": "no", "eligible": "no"},
+      {"ticker": "TLT", "close": "81.51", "sma": "82.63", "above": "no", "ret12": "−5.8%", "beats": "no", "eligible": "no"},
+      {"ticker": "GLD", "close": "332.15", "sma": "404.95", "above": "no", "ret12": "−13.3%", "beats": "no", "eligible": "no"}
+    ],
+    "sleeveSpy": "10.56%",
+    "sleeveSgov": "89.44%",
+    "ifDesign2Spy": "$5,599.15",
+    "ifDesign2Sgov": "$47,400.85",
+    "accountSgovShare": "79.4%",
+    "accountSgovSource": "BOOK §2e"
+  },
+  "design2Start": {
+    "floor": "30%",
+    "floorDollars": "$30,000",
+    "c": "53%",
+    "cDollars": "$53,000",
+    "ew4": "15%",
+    "ew4Dollars": "$15,000",
+    "explore": "2%",
+    "exploreDollars": "$2,000",
+    "insideEw4": "SPY, EFA, IEF, GLD, 25% each",
+    "source": "BOOK §0 and §2a",
+    "driftNote": "Those shares and dollars are the start. They are not constant after drift.",
+    "driftSource": "ADD §6"
+  },
+  "drift2007": {
+    "source": "ADD §3",
+    "points": [
+      {"label": "Start", "shares": "32 / 53 / 15"},
+      {"label": "End of 2008", "shares": "30.6 / 56.6 / 12.8"},
+      {"label": "2020-03-18 worst", "shares": "22.1 / 60.4 / 17.5"},
+      {"label": "2026-11-27", "shares": "17.4 / 58.0 / 24.6"}
+    ],
+    "legend": "floor+explore / Strategy C / EW4"
+  },
+  "januaryReset": {
+    "from2007": "4.45% a year, worst drop −6.5%",
+    "from2005": "4.62% a year, worst drop −6.5%",
+    "source": "ADD §3"
+  },
+  "sketch": {
+    "name": "75 / 20 / 5",
+    "status": "Sketch only",
+    "source": "BOOK §2g"
+  },
+  "tbillMonths": {
+    "monthEnds": "239",
+    "mean": "41.0%",
+    "atLeastHalf": "30.1%",
+    "source": "ADD §5"
+  },
+  "overlap": {
+    "asOf": "Nov 27, 2026",
+    "source": "BOOK §3d",
+    "xleWeightInSpyNames": "99.4%",
+    "xleOfSpy": "3.54%",
+    "xliWeightInSpyNames": "99.9%",
+    "xliOfSpy": "8.33%",
+    "xluWeightInSpyNames": "99.5%",
+    "xluOfSpy": "2.17%",
+    "kieInSpyCount": "23 of 54",
+    "kieWeightInSpyNames": "44.2%",
+    "kieOutside": "about 56% of its weight",
+    "qqq": "blank",
+    "ita": "blank",
+    "reopen": "Overlap was not re-opened in the addendum pass.",
+    "reopenSource": "ADD §7"
+  },
+  "exploreBound": {
+    "holdsAt": "2.35% of the account from 2007, or 2.16% from 2005",
+    "pathWeight2007": "1.38%",
+    "pathWeight2005": "1.33%",
+    "pathDollars2007": "about $2,245",
+    "pathDollars2005": "about $2,361",
+    "exactDrop2007": "−9.01%",
+    "exactDrop2005": "−9.14%",
+    "formulaAtPath2007": "−9.68%",
+    "formulaAtPath2005": "−9.85%",
+    "dollarAtHalt": "About $3,860 of explore at 2020-03-18",
+    "formula": "(1 − explore share) × rest-of-account worst drop − explore share",
+    "source": "ADD §4"
+  },
+  "smallerGrow": {
+    "mix": "15 / 73 / 10 / 2",
+    "from2007": "5.02% a year, worst drop −7.8%, formula bound −9.7%",
+    "source": "ADD §1"
+  },
+  "ew4Cost": {
+    "year2008": "Design 2 +3.4%, Design 1 +7.3%, 100% Strategy C +10.2%",
+    "year2022": "Design 2 −3.7%, Design 1 −1.6%, 100% Strategy C −2.5%",
+    "source": "ADD §1"
+  },
+  "walkForward": {
+    "period": "2017-01-02 to 2026-11-27",
+    "inSamplePick": "5.94% a year, worst drop −8.4%, formula bound −10.3%",
+    "inSampleNote": "Rule 3's pick from 2007–2016 only, then tested on later years. It failed the explore bound.",
+    "source": "ADD §2"
+  },
+  "learning": {
+    "routine": "Weekdays at 8 AM CT",
+    "firstRun": "Tue Dec 1, 2026",
+    "firstScore": "Dec 31, 2026",
+    "brierPerfect": "0",
+    "brierCoin": "0.25",
+    "source": "BOOK §0 and §6"
+  },
+  "venues": {
+    "kalshiPositions": "10",
+    "kalshiShare": "5%",
+    "polymarketBet": "$100",
+    "polymarketNotional": "$1,000",
+    "source": "BOOK §4c and §4d"
+  },
+  "hardStopWordings": {
+    "section6": "Moving floor, C, or grow money into another sleeve.",
+    "section10": "No moving floor or C (preserve) money to another sleeve.",
+    "section11a": "No moving money out of the core (preserve).",
+    "source": "BOOK §6, §10, and §11a"
+  },
+  "mixes": [
+    {
+      "id": "sgov",
+      "name": "100% SGOV proxy",
+      "tag": "",
+      "floor": 100,
+      "c": 0,
+      "ew4": 0,
+      "explore": 0,
+      "from2007": {"cagr": "1.57%", "dd": "0.0%", "bound": "", "y2008": "+1.3%", "y2022": "+2.0%", "source": "BOOK §2b and §2d"},
+      "from2005": {"cagr": "1.74%", "dd": "0.0%", "bound": "", "y2008": "+1.3%", "y2022": "+2.0%", "source": "BOOK §2d"},
+      "walk": null
+    },
+    {
+      "id": "d1",
+      "name": "Design 1",
+      "tag": "30 / 67 / 0 / 3",
+      "floor": 30,
+      "c": 67,
+      "ew4": 0,
+      "explore": 3,
+      "from2007": {"cagr": "4.26%", "dd": "−6.1%", "bound": "−9.0%", "y2008": "+7.3%", "y2022": "−1.6%", "source": "ADD §1"},
+      "from2005": {"cagr": "4.40%", "dd": "−6.1%", "bound": "−9.0%", "y2008": "+7.4%", "y2022": "−1.6%", "source": "ADD §1"},
+      "walk": {"cagr": "4.64%", "dd": "−5.2%", "bound": "−8.1%", "y2008": "", "y2022": "", "source": "ADD §2"}
+    },
+    {
+      "id": "sketch",
+      "name": "Old sketch",
+      "tag": "C 75 / SGOV 25 · Sketch only",
+      "floor": 25,
+      "c": 75,
+      "ew4": 0,
+      "explore": 0,
+      "from2007": {"cagr": "4.50%", "dd": "−6.6%", "bound": "", "y2008": "+8.0%", "y2022": "−1.9%", "source": "BOOK §2d"},
+      "from2005": {"cagr": "4.64%", "dd": "−6.6%", "bound": "", "y2008": "+8.0%", "y2022": "−1.9%", "source": "BOOK §2d"},
+      "walk": null
+    },
+    {
+      "id": "d2",
+      "name": "Design 2",
+      "tag": "30 / 53 / 15 / 2 · the current proposal",
+      "floor": 30,
+      "c": 53,
+      "ew4": 15,
+      "explore": 2,
+      "from2007": {"cagr": "4.74%", "dd": "−7.7%", "bound": "−9.7%", "y2008": "+3.4%", "y2022": "−3.7%", "source": "ADD §1"},
+      "from2005": {"cagr": "4.95%", "dd": "−7.9%", "bound": "−9.9%", "y2008": "+3.2%", "y2022": "−3.9%", "source": "ADD §1"},
+      "walk": {"cagr": "5.34%", "dd": "−6.9%", "bound": "−8.9%", "y2008": "", "y2022": "", "source": "ADD §2"}
+    },
+    {
+      "id": "g15",
+      "name": "15 / 73 / 10 / 2",
+      "tag": "",
+      "floor": 15,
+      "c": 73,
+      "ew4": 10,
+      "explore": 2,
+      "from2007": {"cagr": "5.02%", "dd": "−7.8%", "bound": "−9.7%", "y2008": "+6.0%", "y2022": "−3.4%", "source": "ADD §1"},
+      "from2005": {"cagr": "5.20%", "dd": "−7.9%", "bound": "−9.8%", "y2008": "+5.9%", "y2022": "−3.5%", "source": "ADD §1"},
+      "walk": {"cagr": "5.53%", "dd": "−7.3%", "bound": "−9.3%", "y2008": "", "y2022": "", "source": "ADD §2"}
+    },
+    {
+      "id": "c98",
+      "name": "C 98 / explore 2",
+      "tag": "",
+      "floor": 0,
+      "c": 98,
+      "ew4": 0,
+      "explore": 2,
+      "from2007": {"cagr": "5.16%", "dd": "−7.9%", "bound": "−9.8%", "y2008": "+10.0%", "y2022": "−2.5%", "source": "ADD §1"},
+      "from2005": {"cagr": "5.28%", "dd": "−7.9%", "bound": "−9.8%", "y2008": "+10.0%", "y2022": "−2.5%", "source": "ADD §1"},
+      "walk": {"cagr": "5.50%", "dd": "−7.2%", "bound": "−9.2%", "y2008": "", "y2022": "", "source": "ADD §2"}
+    },
+    {
+      "id": "c100",
+      "name": "100% Strategy C",
+      "tag": "",
+      "floor": 0,
+      "c": 100,
+      "ew4": 0,
+      "explore": 0,
+      "from2007": {"cagr": "5.21%", "dd": "−8.0%", "bound": "", "y2008": "+10.2%", "y2022": "−2.5%", "source": "ADD §1"},
+      "from2005": {"cagr": "5.33%", "dd": "−8.0%", "bound": "", "y2008": "+10.2%", "y2022": "−2.5%", "source": "ADD §1"},
+      "walk": {"cagr": "5.56%", "dd": "−7.3%", "bound": "", "y2008": "", "y2022": "", "source": "ADD §2"}
+    },
+    {
+      "id": "spy",
+      "name": "Benchmark, SPY",
+      "tag": "Outside the halt · 8 halt trips",
+      "floor": 0,
+      "c": 0,
+      "ew4": 0,
+      "explore": 0,
+      "spy": 100,
+      "from2007": {"cagr": "10.47%", "dd": "−55.2%", "bound": "", "y2008": "−36.8%", "y2022": "−18.2%", "source": "BOOK §2d"},
+      "from2005": {"cagr": "10.70%", "dd": "−55.2%", "bound": "", "y2008": "−36.8%", "y2022": "−18.2%", "source": "BOOK §2d"},
+      "walk": null
+    }
+  ],
+  "blanks": [
+    "Which price series the −2%, −4%, and −10% gates watch on Alpaca. ADD §7.",
+    "Whether Alpaca paper pays dividends. The book says paper does not simulate dividends. The addendum left that unverified. ADD §7. Not resolved here.",
+    "QQQ weights, and ITA overlap. BOOK §3d. Not re-opened. ADD §7.",
+    "EW4 alone on later years. Not run. ADD §7."
+  ]
+}

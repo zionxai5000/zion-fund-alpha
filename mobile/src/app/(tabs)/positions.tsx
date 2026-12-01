@@ -1,7 +1,9 @@
-import { Body, Card, Eyebrow, Muted, PaperBanner, PaperMoneyCard, Screen, Title } from '../../components/ui';
-import { paperFigures, paperSnapshot } from '../../paperAccount';
-import { color, mono } from '../../theme';
 import { Text } from 'react-native';
+
+import { Body, Card, Eyebrow, Muted, PaperBanner, PaperMoneyCard, Screen, Title } from '../../components/ui';
+import { ChapterLink } from '../../learn/sheet';
+import { paperFigures, paperSnapshot } from '../../paperAccount';
+import { color, mono, sans } from '../../theme';
 
 export default function PositionsScreen() {
   const none = paperSnapshot.positions.length === 0;
@@ -19,6 +21,10 @@ export default function PositionsScreen() {
         <Card>
           <Body>No shares are held</Body>
           <Muted>The paper book has no open position. Cash is the whole account.</Muted>
+          <Text style={{ ...sans, color: color.muted, fontSize: 15, lineHeight: 22, marginTop: 8 }}>
+            When something is bought, it will be one of three kinds: a single company, a basket fund, or Treasury bills.{' '}
+            <ChapterLink n={3} label="Chapter 3" />
+          </Text>
         </Card>
       ) : null}
       <PaperMoneyCard />
@@ -31,6 +37,11 @@ export default function PositionsScreen() {
           Closed orders {paperSnapshot.closed_order_count}
         </Text>
         <Muted>Nothing has filled on this paper account in the snapshot.</Muted>
+        {paperSnapshot.closed_order_count === 0 ? (
+          <Text style={{ ...sans, color: color.muted, fontSize: 15, lineHeight: 22, marginTop: 8 }}>
+            A fill is the match. <ChapterLink n={4} label="Chapter 4" />
+          </Text>
+        ) : null}
       </Card>
     </Screen>
   );

@@ -2,6 +2,22 @@ import { ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LAST_UPDATED } from '../buildInfo';
+import { LearnTerm } from '../learn/sheet';
+import {
+  buyingPowerSheet,
+  cashSheet,
+  checkedSheet,
+  equitySheet,
+  fractionalSheet,
+  marginSheet,
+  optionsSheet,
+  paperSheet,
+  portfolioSheet,
+  realMoneySheet,
+  shortingSheet,
+  simulationSheet,
+  updatedSheet,
+} from '../learn/terms';
 import { paperFigures, paperSnapshot } from '../paperAccount';
 import { useTabBarMetrics } from '../tabBar';
 import { card, color, display, mono, monoBold, sans, sansStrong } from '../theme';
@@ -20,7 +36,9 @@ export function Screen({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
-      <Text style={styles.updated}>Last updated {LAST_UPDATED}</Text>
+      <Text style={styles.updated}>
+        Last updated <LearnTerm sheet={updatedSheet}>{LAST_UPDATED}</LearnTerm>
+      </Text>
     </ScrollView>
   );
 }
@@ -29,7 +47,13 @@ export function PaperBanner() {
   return (
     <View style={styles.banner}>
       <Text style={styles.bannerText}>
-        Alpaca paper · {paperFigures.accountNumber} · no real money · checked {paperFigures.checkedAt}
+        <LearnTerm sheet={paperSheet}>Alpaca paper</LearnTerm>
+        {' · '}
+        {paperFigures.accountNumber}
+        {' · '}
+        <LearnTerm sheet={realMoneySheet}>no real money</LearnTerm>
+        {' · '}
+        <LearnTerm sheet={checkedSheet}>checked {paperFigures.checkedAt}</LearnTerm>
       </Text>
     </View>
   );
@@ -38,7 +62,10 @@ export function PaperBanner() {
 export function SimulationBanner() {
   return (
     <View style={styles.banner}>
-      <Text style={styles.bannerText}>Past-price simulation · not this paper account</Text>
+      <Text style={styles.bannerText}>
+        <LearnTerm sheet={simulationSheet}>Past-price simulation</LearnTerm>
+        {' · not this paper account'}
+      </Text>
     </View>
   );
 }
@@ -46,16 +73,22 @@ export function SimulationBanner() {
 export function PaperMoneyCard() {
   return (
     <Card>
-      <Muted>Equity · Alpaca paper {paperFigures.accountNumber}</Muted>
+      <Muted>
+        <LearnTerm sheet={equitySheet}>Equity</LearnTerm>
+        {' · Alpaca paper '}
+        {paperFigures.accountNumber}
+      </Muted>
       <Text style={{ ...monoBold, color: color.text, fontSize: 36, lineHeight: 44, marginTop: 4 }}>
-        {paperFigures.equity}
+        <LearnTerm sheet={equitySheet}>{paperFigures.equity}</LearnTerm>
       </Text>
-      <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 8 }}>Cash {paperFigures.cash}</Text>
-      <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 4 }}>
-        Buying power {paperFigures.buyingPower}
+      <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 8 }}>
+        <LearnTerm sheet={cashSheet}>Cash {paperFigures.cash}</LearnTerm>
       </Text>
       <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 4 }}>
-        Portfolio value {paperFigures.portfolioValue}
+        <LearnTerm sheet={buyingPowerSheet}>Buying power {paperFigures.buyingPower}</LearnTerm>
+      </Text>
+      <Text style={{ ...mono, color: color.text, fontSize: 15, marginTop: 4 }}>
+        <LearnTerm sheet={portfolioSheet}>Portfolio value {paperFigures.portfolioValue}</LearnTerm>
       </Text>
       <Muted>Figures checked {paperFigures.checkedAt}. No real money.</Muted>
     </Card>
@@ -68,11 +101,19 @@ export function PaperConfigCard() {
     <Card>
       <Muted>Paper configuration · {paperFigures.status}</Muted>
       <View style={{ gap: 6, marginTop: 8 }}>
-        <Text style={styles.fact}>Max margin multiplier {config.max_margin_multiplier}</Text>
-        <Text style={styles.fact}>{config.no_shorting ? 'No shorting' : 'Shorting is on'}</Text>
-        <Text style={styles.fact}>Options level {config.max_options_trading_level}</Text>
         <Text style={styles.fact}>
-          {config.fractional_trading ? 'Fractional trading on' : 'Fractional trading off'}
+          <LearnTerm sheet={marginSheet}>Max margin multiplier {config.max_margin_multiplier}</LearnTerm>
+        </Text>
+        <Text style={styles.fact}>
+          <LearnTerm sheet={shortingSheet}>{config.no_shorting ? 'No shorting' : 'Shorting is on'}</LearnTerm>
+        </Text>
+        <Text style={styles.fact}>
+          <LearnTerm sheet={optionsSheet}>Options level {config.max_options_trading_level}</LearnTerm>
+        </Text>
+        <Text style={styles.fact}>
+          <LearnTerm sheet={fractionalSheet}>
+            {config.fractional_trading ? 'Fractional trading on' : 'Fractional trading off'}
+          </LearnTerm>
         </Text>
       </View>
     </Card>
