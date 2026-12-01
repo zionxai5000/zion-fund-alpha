@@ -6,6 +6,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { View } from 'react-native';
 
+import { LearnProvider } from '../learn/progress';
+import { LearnSheetProvider } from '../learn/sheet';
 import { BookProvider } from '../state';
 import { color } from '../theme';
 import { useVisualViewportHeight } from '../viewport';
@@ -25,6 +27,8 @@ export default function RootLayout() {
   }
   return (
     <BookProvider>
+      <LearnProvider>
+      <LearnSheetProvider>
       <StatusBar style="light" />
       <View
         style={{
@@ -40,6 +44,8 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
         </View>
       </View>
+    </LearnSheetProvider>
+      </LearnProvider>
     </BookProvider>
   );
 }

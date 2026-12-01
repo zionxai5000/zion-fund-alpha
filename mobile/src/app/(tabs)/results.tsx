@@ -3,8 +3,10 @@ import { ScrollView, Text, View } from 'react-native';
 import { PracticeChart } from '../../components/PracticeChart';
 import { Body, Card, Eyebrow, Muted, Screen, SimulationBanner, Title } from '../../components/ui';
 import report from '../../data/backtest.json';
+import { ChapterLink, LearnTerm } from '../../learn/sheet';
+import { averageSheet, drawdownSheet, returnSheet, sharpeSheet, volSheet } from '../../learn/terms';
 import { paperFigures } from '../../paperAccount';
-import { color, mono, monoBold } from '../../theme';
+import { color, mono, monoBold, sans } from '../../theme';
 
 function pct(value: number): string {
   const sign = value > 0 ? '+' : '';
@@ -24,6 +26,9 @@ export default function ResultsScreen() {
   return (
     <Screen>
       <SimulationBanner />
+      <Text style={{ ...sans, color: color.text, fontSize: 17, lineHeight: 24 }}>
+        This page is Strategy A. The plan in Learn is Strategy C, a different rule.
+      </Text>
       <Eyebrow>Results vs SPY</Eyebrow>
       <Title>Past-price simulation</Title>
       <Muted>
@@ -40,8 +45,9 @@ export default function ResultsScreen() {
       <Card>
         <Muted>Last completed month-end in this simulation · {report.latest_strategy_a.signal_date}</Muted>
         <Body style={{ marginTop: 8 }}>
-          SPY closed at {report.latest_strategy_a.close.toFixed(2)}. Its 200-day average was{' '}
-          {report.latest_strategy_a.sma_200.toFixed(2)}. Strategy A would have held {report.latest_strategy_a.symbol}.
+          SPY closed at {report.latest_strategy_a.close.toFixed(2)}. Its{' '}
+          <LearnTerm sheet={averageSheet}>200-day average</LearnTerm> was {report.latest_strategy_a.sma_200.toFixed(2)}.
+          Strategy A would have held {report.latest_strategy_a.symbol}.
           That signal is not an order on the paper account.
         </Body>
       </Card>
@@ -72,7 +78,7 @@ export default function ResultsScreen() {
             ] as const
           ).map(([label, field]) => (
             <View key={field} style={{ flexDirection: 'row', paddingVertical: 6 }}>
-              <Text style={[cell, { width: 88, color: color.cyan }]}>{label}</Text>
+              <Text style={[cell, { width: 88, color: color.cyan }]}>{columnLabel(label)}</Text>
               {books.map(([key]) => {
                 const value = report.books[key][field];
                 const text = field === 'sharpe_rf0' ? value.toFixed(2) : pct(value);
@@ -109,8 +115,19 @@ export default function ResultsScreen() {
         SPY was {pct(report.books_5bps.SPY.total_return).replace('+', '')}. Past prices are a simulation, not the
         record of paper account {paperFigures.accountNumber}.
       </Muted>
+      <Text style={{ ...sans, color: color.muted, fontSize: 15, lineHeight: 22 }}>
+        No guess has been scored yet. The first scoring date is Dec 31, 2026. <ChapterLink n={27} label="Chapter 27" />
+      </Text>
     </Screen>
   );
+}
+
+function columnLabel(label: string) {
+  if (label === 'Total' || label === 'CAGR') return <LearnTerm sheet={returnSheet}>{label}</LearnTerm>;
+  if (label === 'Max DD') return <LearnTerm sheet={drawdownSheet}>{label}</LearnTerm>;
+  if (label === 'Vol') return <LearnTerm sheet={volSheet}>{label}</LearnTerm>;
+  if (label === 'Sharpe') return <LearnTerm sheet={sharpeSheet}>{label}</LearnTerm>;
+  return label;
 }
 
 const head = { ...mono, color: color.cyan, fontSize: 12 };

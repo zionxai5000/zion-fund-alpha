@@ -3,12 +3,17 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Body, Card, Eyebrow, Muted, PaperBanner, PaperConfigCard, Screen, Title } from '../../components/ui';
+import { DepthSwitch } from '../../learn/parts';
+import { useLearn } from '../../learn/progress';
+import { LearnHomeLink, LearnTerm } from '../../learn/sheet';
+import { keysSheet, killSheet, lockedSheet } from '../../learn/terms';
 import { paperFigures, paperSnapshot } from '../../paperAccount';
 import { useBook } from '../../state';
-import { color, sansStrong } from '../../theme';
+import { color, sans, sansStrong } from '../../theme';
 
 export default function SettingsScreen() {
   const book = useBook();
+  const learn = useLearn();
   const [push, setPush] = useState('Not requested');
   const publicKey = book.device?.publicB64 ?? '';
 
@@ -31,6 +36,8 @@ export default function SettingsScreen() {
       <PaperBanner />
       <Eyebrow>Settings</Eyebrow>
       <Title>The book, and the lock</Title>
+      <LearnHomeLink />
+      <DepthSwitch depth={learn.depth} onChange={learn.setDepth} />
       <Card>
         <Body>Alpaca paper account {paperFigures.accountNumber}</Body>
         <Muted>
@@ -38,26 +45,29 @@ export default function SettingsScreen() {
           {paperFigures.checkedAt}. Cash {paperFigures.cash}. Equity {paperFigures.equity}. Buying power{' '}
           {paperFigures.buyingPower}. Currency {paperSnapshot.currency}. Positions {paperSnapshot.positions.length}.
           Open orders {paperSnapshot.open_order_count}. Closed orders {paperSnapshot.closed_order_count}. This is paper
-          money. No real money is in this account. The API keys are not stored on this phone or in this public page.
+          money. No real money is in this account.{' '}
+          <LearnTerm sheet={keysSheet}>The API keys are not stored on this phone or in this public page.</LearnTerm>
         </Muted>
       </Card>
       <Card>
         <View style={styles.lockRow}>
           <Text style={styles.lock}>Locked</Text>
-          <Body>Live trading is off</Body>
+          <LearnTerm sheet={lockedSheet}>Live trading is off</LearnTerm>
         </View>
         <Muted>
-          Live trading is locked. This build has no switch for live trading. The API keys are not stored on this phone
-          or in this public page.
+          <LearnTerm sheet={lockedSheet}>Live trading is locked. This build has no switch for live trading.</LearnTerm>{' '}
+          <LearnTerm sheet={keysSheet}>The API keys are not stored on this phone or in this public page.</LearnTerm>
         </Muted>
       </Card>
       <PaperConfigCard />
       <Card style={book.killSwitch ? styles.killed : undefined}>
-        <Body>{book.killSwitch ? 'Kill switch is on' : 'Kill switch is off'}</Body>
-        <Muted>
-          The kill switch is a local control. On means no new signature. It does not turn on live trading, and there
-          is no switch that does.
-        </Muted>
+        <LearnTerm sheet={killSheet}>{book.killSwitch ? 'Kill switch is on' : 'Kill switch is off'}</LearnTerm>
+        <Text style={{ ...sans, color: color.muted, fontSize: 15, lineHeight: 22 }}>
+          <LearnTerm sheet={killSheet}>
+            The kill switch is a local control. On means no new signature. It does not turn on live trading, and there
+            is no switch that does.
+          </LearnTerm>
+        </Text>
         <Pressable style={styles.danger} onPress={() => book.toggleKill()}>
           <Text style={styles.dangerText}>{book.killSwitch ? 'Turn the kill switch off' : 'Turn the kill switch on'}</Text>
         </Pressable>

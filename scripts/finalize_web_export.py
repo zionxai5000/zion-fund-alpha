@@ -38,6 +38,14 @@ REQUIRED = (
     "Past-price simulation",
     "SPY",
     "BIL",
+    "Learn how this works",
+    "This page is Strategy A. The plan in Learn is Strategy C, a different rule.",
+    "See what tested mixes did in the past",
+    "Nothing to approve",
+    "New to investing",
+    "I know the basics",
+    "PROPOSED · not adopted · nothing placed",
+    "Made-up example · not this account · not market data",
 )
 
 # Old practice book. These must not come back into the public export.
@@ -53,7 +61,41 @@ ABSENT = (
     "Practice fill",
     "752.1",
     "91.64",
+    "Queen K",
+    "97157",
+    "$97,157",
+    "Sell 80 BIL",
 )
+
+LEARN = ROOT / "mobile" / "src" / "learn"
+RESULTS = ROOT / "mobile" / "src" / "app" / "(tabs)" / "results.tsx"
+RESULTS_LINE = "This page is Strategy A. The plan in Learn is Strategy C, a different rule."
+RESULTS_FORBIDDEN = ("5.21", "4.74", "10.56", "89.44", "2.35%", "4.26%")
+LEARN_STATE = re.compile(r"""from\s+['\"][^'\"]*state['\"]|require\(\s*['\"][^'\"]*state['\"]""")
+LEARN_ACTION = re.compile(r"\b(?:approve|toggleKill|reject|signApproval|createDeviceKey)\s*\(")
+LEARN_TICKET = re.compile(r"\b(?:setTickets|tickets\s*:\s*\[|status:\s*['\"]pending['\"])")
+
+
+def refuse_learn_module() -> None:
+    if not LEARN.is_dir():
+        raise SystemExit("Learn is missing")
+    files = [path for path in LEARN.rglob("*") if path.suffix in {".ts", ".tsx"}]
+    if not files:
+        raise SystemExit("Learn has no source files")
+    for path in files:
+        text = path.read_text()
+        if LEARN_STATE.search(text):
+            raise SystemExit(f"Learn imports state: {path.relative_to(ROOT)}")
+        if LEARN_ACTION.search(text):
+            raise SystemExit(f"Learn calls a trading action: {path.relative_to(ROOT)}")
+        if LEARN_TICKET.search(text):
+            raise SystemExit(f"Learn creates a ticket: {path.relative_to(ROOT)}")
+    results = RESULTS.read_text()
+    if results.count(RESULTS_LINE) != 1:
+        raise SystemExit("Results must contain the Strategy A line once")
+    leaked = [token for token in RESULTS_FORBIDDEN if token in results]
+    if leaked:
+        raise SystemExit("Results has Strategy C figures: " + ", ".join(leaked))
 
 
 def usd(value: float) -> str:
@@ -128,6 +170,7 @@ def main() -> None:
     if not (dist / "index.html").is_file():
         raise SystemExit(f"no index.html in {dist}")
 
+    refuse_learn_module()
     stamp = stamp_from_source()
     html_files = sorted(dist.rglob("*.html"))
     for path in html_files:
@@ -152,7 +195,14 @@ def main() -> None:
         found = pattern.search(snapshot_blob)
         if found:
             raise SystemExit(f"refusing to publish: snapshot matched {pattern.pattern}")
-    missing = [token for token in (*REQUIRED, *snapshot_phrases(), stamp) if token not in text_blob]
+    def bundle_has(blob: str, token: str) -> bool:
+        if token in blob:
+            return True
+        # Metro sometimes escapes the middle dot and the minus sign in string literals.
+        escaped = token.replace("·", r"\xb7").replace("−", r"\u2212")
+        return escaped in blob
+
+    missing = [token for token in (*REQUIRED, *snapshot_phrases(), stamp) if not bundle_has(text_blob, token)]
     if missing:
         raise SystemExit("paper bundle is missing: " + ", ".join(missing))
     present = [token for token in ABSENT if token in text_blob]

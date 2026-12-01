@@ -1,6 +1,10 @@
+import { Text } from 'react-native';
+
 import { Body, Card, Eyebrow, Muted, PaperBanner, Screen, Title } from '../../components/ui';
+import { ChapterLink } from '../../learn/sheet';
 import { paperFigures, paperSnapshot } from '../../paperAccount';
 import { useBook } from '../../state';
+import { color, sans } from '../../theme';
 
 export default function IdeasScreen() {
   const book = useBook();
@@ -34,6 +38,12 @@ export default function IdeasScreen() {
           <Muted>Closed orders {paperSnapshot.closed_order_count}. This page does not place an order.</Muted>
         </Card>
       )}
+      {open === 0 && book.tickets.length === 0 ? (
+        <Text style={{ ...sans, color: color.muted, fontSize: 15, lineHeight: 22 }}>
+          When the rule suggests a trade, it shows up here as a ticket. Nothing happens unless the account owner signs
+          it. Chapters <ChapterLink n={4} label="4" /> and <ChapterLink n={29} label="29" />.
+        </Text>
+      ) : null}
       {book.killSwitch ? (
         <Card>
           <Body>Kill switch is on</Body>
